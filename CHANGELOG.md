@@ -33,3 +33,36 @@
 - Plan the Weather Dashboard component structure.
 - Study functional components, props, and `useState`.
 - Implement the basic layout, controlled search input, and units selector.
+
+## 2026-12-08 — Session 2
+
+### Completed
+
+- Fixed formatting issues using Oxfmt.
+- Successfully committed and published the working branch to GitHub.
+- Created the initial functional components and integrated them into App.
+
+### Decisions
+
+- Split the application into Header, SearchForm, WeatherCard, and SavedLocations components to separate responsibilities.
+- Plan to use a reusable SavedLocationCard component to render saved cities using map().
+- Use the SavedLocation interface specified in the task to maintain consistent data types.
+- Keep named exports for consistency with the starter project.
+
+### Session 3 — December 9, 2026
+
+**Decisions**
+
+- Chose a lightweight layered architecture to separate UI components, API services, hooks, and shared types.
+- Decided to keep draft form values in SearchForm and submitted search parameters in App to separate user input from application logic and avoid triggering weather requests while typing.
+
+**Completed**
+
+- Implemented controlled city input and units selector using useState.
+- Added a Clear button to reset form values.
+
+**Concepts learned**
+
+- Controlled components.
+- Type-only imports and value imports.
+- Type assertions and union types.
