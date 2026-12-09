@@ -2,7 +2,8 @@ import { Header } from './components/Header';
 import { SavedLocations } from './components/SavedLocations';
 import { SearchForm } from './components/SearchForm';
 import { WeatherCard } from './components/WeatherCard';
-import type { Units } from './types/weather';
+import type { Units, SearchQuery } from './types/weather';
+import { useState } from 'react';
 
 /**
  * Placeholder starting point.
@@ -13,13 +14,15 @@ import type { Units } from './types/weather';
  * you go, and record each decision in CHANGELOG.md.
  */
 export function App() {
+  const [searchQuery, setSearchQuery] = useState<SearchQuery | null>(null);
   function handleSearch(city: string, units: Units) {
-    console.log(city, units);
+    setSearchQuery({ city, units });
   }
   return (
     <main>
       <Header />
       <SearchForm onSearch={handleSearch} />
+      <pre>{JSON.stringify(searchQuery, null, 1)}</pre>
       <WeatherCard />
       <SavedLocations />
     </main>

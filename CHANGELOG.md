@@ -92,3 +92,28 @@
 - Store submitted search parameters in App state.
 - Connect WeatherCard to the submitted search parameters.
 - Implement weather API integration.
+
+## Session 5 — 2026-12-09
+
+### Decisions
+
+- Chose a single state object for submitted search parameters because the city and units are submitted and updated together.
+
+### Completed
+
+- Created the `SearchQuery` type.
+- Added search query state to the `App` component using `useState`.
+- Updated `handleSearch` to store submitted search parameters instead of logging them to the console.
+- Added temporary JSON output to inspect the search state.
+
+### Concepts learned
+
+- Storing objects in React state.
+- Using union types with `null`.
+- Passing callback functions through props.
+- Separating local form state from submitted search state.
+
+### Next steps
+
+- Pass search parameters to `WeatherCard` through props.
+- Implement weather API integration using `useEffect`.
