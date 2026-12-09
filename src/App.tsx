@@ -2,6 +2,7 @@ import { Header } from './components/Header';
 import { SavedLocations } from './components/SavedLocations';
 import { SearchForm } from './components/SearchForm';
 import { WeatherCard } from './components/WeatherCard';
+import type { Units } from './types/weather';
 
 /**
  * Placeholder starting point.
@@ -12,10 +13,13 @@ import { WeatherCard } from './components/WeatherCard';
  * you go, and record each decision in CHANGELOG.md.
  */
 export function App() {
+  function handleSearch(city: string, units: Units) {
+    console.log(city, units);
+  }
   return (
     <main>
       <Header />
-      <SearchForm />
+      <SearchForm onSearch={handleSearch} />
       <WeatherCard />
       <SavedLocations />
     </main>

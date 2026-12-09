@@ -1,12 +1,22 @@
 import { useState } from 'react';
 import type { Units } from '../types/weather';
 
-export function SearchForm() {
+type SearchFormProps = {
+  onSearch: (city: string, units: Units) => void;
+};
+
+export function SearchForm({ onSearch }: SearchFormProps) {
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
+    if (!city.trim()) return;
+
+    onSearch(city.trim(), units);
+  }
   return (
-    <form>
+    <form onSubmit={handleSubmit}>
       <input
         type="text"
         placeholder="Enter a city..."

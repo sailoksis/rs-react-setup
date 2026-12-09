@@ -66,3 +66,29 @@
 - Controlled components.
 - Type-only imports and value imports.
 - Type assertions and union types.
+
+### Session 4 — December 9, 2026
+
+**Completed**
+
+- Defined typed SearchFormProps with an onSearch callback.
+- Implemented form submission using handleSubmit.
+- Prevented default form submission and page reload.
+- Added validation to prevent empty city searches.
+- Used trim() to remove unnecessary whitespace from city names.
+- Connected SearchForm to App through a callback prop.
+- Verified submitted search parameters using temporary console output.
+
+**Concepts learned**
+
+- Passing functions through props.
+- Child-to-parent communication using callbacks.
+- TypeScript function and event typing.
+- Form submission and preventDefault().
+- Separation of form state and application logic.
+
+**Next steps**
+
+- Store submitted search parameters in App state.
+- Connect WeatherCard to the submitted search parameters.
+- Implement weather API integration.
