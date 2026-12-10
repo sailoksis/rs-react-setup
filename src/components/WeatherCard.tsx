@@ -6,6 +6,7 @@ type WeatherCardProps = {
   units: Units;
   loading: boolean;
   error: string | null;
+  onSave: (location: GeoLocation, weather: Weather, units: Units) => void;
 };
 
 export function WeatherCard({
@@ -14,6 +15,7 @@ export function WeatherCard({
   units,
   loading,
   error,
+  onSave,
 }: WeatherCardProps) {
   const temperature =
     weather === null ? null : units === 'metric' ? weather.tempC : (weather.tempC * 9) / 5 + 32;
@@ -33,6 +35,9 @@ export function WeatherCard({
             Temperature: {temperature?.toFixed(1)}°{units === 'metric' ? 'C' : 'F'}
           </p>
           <p>Weather code: {weather.code}</p>
+          <button type="button" onClick={() => onSave(location, weather, units)}>
+            Save location
+          </button>
         </div>
       )}
       {!loading && !error && !weather && <p>Search for a city to see its weather.</p>}

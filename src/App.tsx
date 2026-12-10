@@ -5,6 +5,7 @@ import { WeatherCard } from './components/WeatherCard';
 import type { Units, SearchQuery } from './types/weather';
 import { useState } from 'react';
 import { useWeather } from './hooks/useWeather';
+import { useSavedLocations } from './hooks/useSavedLocations';
 
 /**
  * Placeholder starting point.
@@ -17,9 +18,20 @@ import { useWeather } from './hooks/useWeather';
 export function App() {
   const [searchQuery, setSearchQuery] = useState<SearchQuery | null>(null);
   const { location, weather, loading, error } = useWeather(searchQuery);
+  const {
+    locations,
+    storageError,
+    recoverStorage,
+    saveLocation,
+    removeLocation,
+    refetchLocation,
+    updateWeather,
+    setRefetchError,
+  } = useSavedLocations();
   function handleSearch(city: string, units: Units) {
     setSearchQuery({ city, units });
   }
+
   return (
     <main>
       <Header />
@@ -30,8 +42,17 @@ export function App() {
         units={searchQuery?.units ?? 'metric'}
         loading={loading}
         error={error}
+        onSave={saveLocation}
       />
-      <SavedLocations />
+      <SavedLocations
+        locations={locations}
+        storageError={storageError}
+        onRecoverStorage={recoverStorage}
+        onRemove={removeLocation}
+        onRefetch={refetchLocation}
+        onRefetchSuccess={updateWeather}
+        onRefetchError={setRefetchError}
+      />
     </main>
   );
 }

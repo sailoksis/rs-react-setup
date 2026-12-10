@@ -173,3 +173,131 @@
 - **Decision & justification:** “Выбираю отдельный хук useWeather, внутри которого useEffect будет последовательно вызывать fetchLocation для получения координат и fetchWeather для получения погоды. Состояния result, loading и error будут храниться внутри хука, а App будет передавать их в WeatherCard через props. Такой подход позволяет отделить логику запросов от UI, сохранить App компактным, переиспользовать хук при необходимости и тестировать его независимо от компонентов.” The student also chose `AbortController` to stop requests that are no longer needed and to clear old weather during a new search to avoid confusion.
 - **Concepts explained:** The effect cleanup aborts its request; loading is derived for the current search so previous data is hidden immediately when a new query is submitted.
 - **TODO:** Dedicated hook/API tests and the remaining collection-state, testing-strategy, and Error Boundary decisions were not reached in this session. `pnpm build`, `pnpm lint`, `pnpm format`, and the existing `pnpm test` suite passed.
+
+## 2026-12-09 — Saved collection state tool
+
+- **Did:** Chose the state tool for the saved-locations collection and each item's fetch lifecycle.
+- **Options considered:** Use `useState` with pure array update functions or `useReducer` with explicit collection actions; compare consistency for add/remove/refetch, clarity of per-item status transitions, and isolated testability. Read `docs/hooks.md` → Basic Hooks (`useState`) and Advanced Hooks (`useReducer`), plus `docs/TASK.md` Feature 4.
+- **Decision & justification:** “useReducer, чтобы собрать логику добавления, удаления и обновления сохранённых городов в одном месте. Это позволит проще управлять статусами каждого города и тестировать переходы между idle, loading, success и error отдельно от React-компонентов.”
+- **Concepts explained:** A reducer centralizes pure state transitions that can be unit-tested independently of rendering.
+- **TODO:** Decide duplicate-save behavior before implementing the saved-locations actions.
+
+## 2026-12-09 — Saved collection hook boundary
+
+- **Did:** Chose to expose saved-collection behavior through a `useSavedLocations` custom hook.
+- **Options considered:** Keep `useReducer` in `App` and pass state/callbacks through props, or encapsulate collection behavior in a hook; consider reuse, isolated testing, and the planned persistence work. Read `docs/hooks.md` → Advanced Hooks (`useReducer`) and Custom Hooks.
+- **Decision & justification:** “Выбираю отдельный хук useSavedLocations, чтобы объединить управление коллекцией, добавление, удаление, обновление погоды и дальнейшую работу с LocalStorage. Это позволит сохранить App компактным и тестировать логику коллекции отдельно от UI.”
+- **Concepts explained:** A custom hook can expose stateful collection behavior without coupling it to a particular UI component.
+- **TODO:** Implement the hook and connect add/remove behavior to the components.
+
+## 2026-12-09 — Per-location refetch effect boundary
+
+- **Did:** Chose where each saved location's refetch effect will live.
+- **Options considered:** Observe all loading entries in `useSavedLocations` or give each saved-location row its own effect; compare cancellation on removal, repeated requests when neighboring entries change, and reducer status updates. Read `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** “Размещаю useEffect в SavedLocationRow, чтобы каждая локация независимо обновляла погоду и отменяла свой запрос через AbortController при удалении. При корректных зависимостях эффекта обновление соседних городов не будет запускать лишние запросы, а изменения статусов продолжат обрабатываться через общий reducer.”
+- **Concepts explained:** A component-local effect can scope an `AbortController` to one saved row's lifetime.
+- **TODO:** Decide whether cached weather stays visible while a saved location is refetching, then implement the row effect.
+
+## 2026-12-09 — Cached weather during refetch
+
+- **Did:** Chose to retain cached weather while a saved location is refreshing.
+- **Options considered:** Keep the cached value visible with a loading status, or clear it until the request finishes; compare cache usefulness, risk of confusing it with fresh data, and the result shown after an error.
+- **Decision & justification:** “Оставляю предыдущую погоду видимой во время refetch, поскольку обновляется тот же город. Статус загрузки и время последнего успешного обновления (fetchedAt) помогут отличить кэшированные данные от новых, а при ошибке пользователь не потеряет ранее полученную информацию.”
+- **Concepts explained:** A cache can remain useful during a refresh if its freshness and request status are visible.
+- **TODO:** Implement per-row refetch with `useEffect`, preserving the cached weather on loading and error.
+
+## 2026-12-09 — LocalStorage initialization strategy
+
+- **Did:** Chose to read the saved collection in the `useState` lazy initializer and stated that later updates will be persisted through `useEffect`.
+- **Options considered:** Read storage during state initialization or load it after mount in `useEffect`; compare immediate availability of saved cities and the risk of writing an empty initial list before hydration. Read `docs/hooks.md` → Basic Hooks (`useState`, `useEffect`) and Custom Hooks.
+- **Decision & justification:** “Читаю данные из localStorage при инициализации состояния, чтобы сохранённые города были доступны сразу и не возникало риска перезаписать их пустым массивом до загрузки. Последующие изменения сохраняю через useEffect.”
+- **Concepts explained:** A lazy state initializer runs during initial state creation; an effect can synchronize later state changes with browser storage.
+- **TODO:** Decide how malformed or unavailable stored data should be surfaced before implementing the hook.
+
+## 2026-12-09 — LocalStorage read error behavior
+
+- **Did:** Chose how to handle malformed or unavailable LocalStorage data.
+- **Options considered:** Show an error and use an in-memory fallback without automatically overwriting storage, clear invalid storage and notify the user, or stop initialization with an explicit error. Compared data preservation and continued app use.
+- **Decision & justification:** “При ошибке чтения localStorage показываю сообщение об ошибке и использую временный пустой список без автоматической перезаписи хранилища. Это позволит продолжить работу приложения и избежать потери ранее сохранённых данных.”
+- **Concepts explained:** A fallback is not silent when its error state is surfaced and the stored value is preserved.
+- **TODO:** Choose how the generic `useLocalStorage` hook composes with the saved-locations reducer before implementation.
+
+## 2026-12-09 — LocalStorage and reducer composition
+
+- **Did:** Chose for `useLocalStorage` to accept the reducer and own the reducer state plus persistence synchronization.
+- **Options considered:** A generic value/setter hook with a second reducer state to synchronize, or a reducer-aware persistence hook; compare a single source of truth, independent reducer testing, and reuse for other state. Read `docs/hooks.md` → Advanced Hooks (`useReducer`) and Custom Hooks, plus `docs/TASK.md` Feature 5.
+- **Decision & justification:** “Выбираю интеграцию reducer внутри useLocalStorage, чтобы иметь единый источник истины и избежать синхронизации двух состояний. Reducer останется чистой функцией, которую можно тестировать отдельно, а хук будет отвечать за восстановление и сохранение данных.”
+- **Concepts explained:** A persistence hook can wrap reducer state while preserving the reducer as a pure function.
+- **TODO:** Implement the generic hook, validate stored data, and surface read/write errors without overwriting invalid stored data automatically.
+
+## 2026-12-09 — LocalStorage persistence implementation
+
+- **Did:** Added reducer-aware `useLocalStorage`; `useSavedLocations` now restores validated records during state initialization and persists reducer updates in an effect. Invalid/unavailable storage is surfaced in the saved-locations UI, and the original stored value is not overwritten automatically.
+- **Options considered:** A generic value/setter hook with separately synchronized reducer state or a reducer-aware persistence hook; lazy initialization or effect hydration; preserve and report invalid storage, clear it with notice, or stop initialization. Compared single-source-of-truth, initial availability, data preservation, and testability.
+- **Decision & justification:** “Выбираю интеграцию reducer внутри useLocalStorage, чтобы иметь единый источник истины и избежать синхронизации двух состояний. Reducer останется чистой функцией, которую можно тестировать отдельно, а хук будет отвечать за восстановление и сохранение данных.” On storage read failure, the student chose a visible error and temporary empty list without automatic overwrite.
+- **Concepts explained:** TypeScript types do not validate parsed JSON at runtime; the hook validates stored `SavedLocation` data before using it. Persistence failure is surfaced while reducer state remains usable in memory.
+- **TODO:** Add focused tests and make the testing-strategy decision; Error Boundary design remains unresolved and was not reached. `pnpm build`, `pnpm lint`, `pnpm format`, and the existing `pnpm test` passed.
+
+## 2026-12-09 — Saved-location refetch
+
+- **Did:** Added a `SavedLocationRow` effect that fetches each saved city's weather independently, aborts on removal, and dispatches success/error transitions through the reducer. The row retains cached weather and shows its last-updated time during refresh. Also checks the search request's abort signal before committing a successful response.
+- **Options considered:** Place the per-location effect in `useSavedLocations` or in each row; keep cached weather during refetch or clear it. Compared cancellation scope, duplicate requests, and the usefulness of cached values after errors.
+- **Decision & justification:** “Размещаю useEffect в SavedLocationRow, чтобы каждая локация независимо обновляла погоду и отменяла свой запрос через AbortController при удалении. При корректных зависимостях эффекта обновление соседних городов не будет запускать лишние запросы, а изменения статусов продолжат обрабатываться через общий reducer.” The student also chose to retain cached weather and show its last successful update time.
+- **Concepts explained:** Check `signal.aborted` after asynchronous work and before updating state, since cancellation can happen while a request is in flight.
+- **TODO:** Persist the reducer collection with `useLocalStorage`; add reducer, hook, and component tests after choosing the testing strategy. `pnpm build`, `pnpm lint`, `pnpm format`, and the existing `pnpm test` passed.
+
+## 2026-12-09 — LocalStorage log clarification
+
+- **Did:** Clarified the earlier initialization note: the final implementation uses the lazy initializer of the reducer-aware `useLocalStorage` hook, not a separate `useState` value.
+- **Options considered:** The earlier `useState` wording records the initial plan; the later reducer-aware composition decision determined the implemented state owner.
+- **Decision & justification:** The implementation follows the later choice of one reducer state source wrapped by `useLocalStorage`.
+- **Concepts explained:** The lazy initializer is available with `useReducer` as well as `useState`.
+- **TODO:** Confirm whether a normal user-initiated list action should enable persistence after a storage read error.
+
+## 2026-12-09 — Saved locations add/remove
+
+- **Did:** Connected `useSavedLocations` and the reducer to `App`; saving the current result stores its location, selected units, and Celsius weather. The list displays saved entries and per-item status/weather, and supports removal. Saving an existing location updates it using the same ID.
+- **Options considered:** Keep collection state in `App` or encapsulate it in `useSavedLocations`; for duplicate saves, ignore, update, or allow another record. Evaluated reuse, testability, and stable location IDs.
+- **Decision & justification:** “Выбираю отдельный хук useSavedLocations, чтобы объединить управление коллекцией, добавление, удаление, обновление погоды и дальнейшую работу с LocalStorage. Это позволит сохранить App компактным и тестировать логику коллекции отдельно от UI.” Repeated saves update the existing item and keep its ID.
+- **Concepts explained:** `useReducer` centralizes collection transitions; the UI calls hook actions rather than modifying the collection directly.
+- **TODO:** Implement per-location refetch through `useEffect`. The collection reducer, persistence, and hook still need focused tests; the testing-strategy decision was not reached. `pnpm build`, `pnpm lint`, and the existing `pnpm test` passed; `pnpm format` passed after formatting the component.
+
+## 2026-12-09 — Duplicate saved locations
+
+- **Did:** Chose how saving a city that is already in the collection will behave.
+- **Options considered:** Ignore the repeat, update the existing entry, or allow multiple entries for one city; compare duplicate IDs with per-location units and weather. Reviewed `docs/TASK.md` Feature 4.
+- **Decision & justification:** “При повторном сохранении города обновляю существующую запись, сохраняя её id. Это позволит избежать дубликатов и хранить актуальную погоду и выбранные пользователем единицы измерения.”
+- **Concepts explained:** The geocoding ID can identify the saved place so repeated searches can update its existing record.
+- **TODO:** Add the fixed `SavedLocation` model and pure reducer transitions.
+
+## 2026-12-09 — Saved-location model and reducer
+
+- **Did:** Added the task's `Status` and `SavedLocation` types and a pure reducer for saving/updating a city, removing it, and setting per-city refetch states.
+- **Options considered:** `useState` with pure update helpers or `useReducer` with explicit actions; duplicate saves could be ignored, update an existing item, or create another item. Compared collection consistency, per-item status transitions, and how the behavior matches stable IDs and per-location units.
+- **Decision & justification:** “useReducer, чтобы собрать логику добавления, удаления и обновления сохранённых городов в одном месте. Это позволит проще управлять статусами каждого города и тестировать переходы между idle, loading, success и error отдельно от React-компонентов.” For duplicate saves: “При повторном сохранении города обновляю существующую запись, сохраняя её id. Это позволит избежать дубликатов и хранить актуальную погоду и выбранные пользователем единицы измерения.”
+- **Concepts explained:** The reducer is a pure function; each action describes a state transition, and reducer logic can be tested independently of rendering.
+- **TODO:** Connect reducer state to the search result and saved-locations UI, then implement per-item refetch effects. `pnpm build`, `pnpm lint`, and `pnpm format` passed.
+
+## 2026-12-09 — Explicit LocalStorage recovery
+
+- **Did:** Chose whether a normal collection action may resume writes after a storage read error.
+- **Options considered:** Let a user action enable writes, or keep actions in memory until a separate explicit recovery action confirms replacing stored data. Compared accidental data loss with the user's ability to preserve changes across reloads.
+- **Decision & justification:** “После ошибки чтения localStorage обычные действия изменяют состояние только в памяти. Запись в хранилище разрешается после явного подтверждения пользователем замены повреждённых данных. Это предотвращает случайную потерю ранее сохранённой информации.”
+- **Concepts explained:** Persistence permission can remain separate from reducer updates; an explicit recovery action can authorize replacing stored data.
+- **TODO:** Keep `shouldPersist` disabled after ordinary actions when initialization failed, and expose an explicit replace/recovery control.
+
+## 2026-12-09 — Explicit LocalStorage recovery implemented
+
+- **Did:** Fixed the persistence permission so ordinary reducer actions preserve the existing `shouldPersist` value. After a read/write error, collection edits stay in memory; a separate “Replace stored data with current list” action explicitly enables persistence.
+- **Options considered:** Allow ordinary actions to resume writes or require a distinct recovery action that confirms replacement.
+- **Decision & justification:** “После ошибки чтения localStorage обычные действия изменяют состояние только в памяти. Запись в хранилище разрешается после явного подтверждения пользователем замены повреждённых данных. Это предотвращает случайную потерю ранее сохранённой информации.”
+- **Concepts explained:** The reducer update and permission to persist are separate transitions.
+- **TODO:** Implement the selected Error Boundary. Build, lint, formatting, and the existing test suite pass; dedicated regression tests remain pending the testing-strategy decision.
+
+## 2026-12-10 — Saved features commit boundary
+
+- **Did:** Grouped saved-locations management and LocalStorage persistence in one logical commit.
+- **Options considered:** Separate Feature 4 and Feature 5 into separate commits or combine them; considered that `useSavedLocations` directly depends on `useLocalStorage` and `savedLocationsReducer`, and whether a separate commit would require an artificial intermediate implementation.
+- **Decision & justification:** “Объединить Feature 4 и Feature 5 в один логический коммит, поскольку useSavedLocations напрямую зависит от useLocalStorage и savedLocationsReducer. Не хочу создавать искусственную промежуточную реализацию ради разделения коммитов.”
+- **Concepts explained:** A logical commit can group tightly coupled changes when separating them would leave an incomplete intermediate state.
+- **TODO:** Verify the staged feature scope; do not commit or push until requested.
