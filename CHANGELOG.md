@@ -350,3 +350,11 @@
 - **Decision & justification:** “GitHub Pages, поскольку проект уже находится в GitHub, а стартовый репозиторий предусматривает деплой через GitHub Actions. Это позволит автоматизировать публикацию приложения, не подключать дополнительные сервисы и получить постоянную ссылку для Pull Request.”
 - **Concepts explained:** GitHub Pages serves project sites below a repository URL path, so the production bundle needs a matching Vite base.
 - **TODO:** Push the workflow branch and enable GitHub Pages with “GitHub Actions” as the build source in repository settings; after the run succeeds, add the live URL to the PR. No deployment or PR exists yet.
+
+## 2026-12-10 — Minimal cool-neutral dashboard styling
+
+- **Did:** Created the global stylesheet and added a responsive, minimal cool-neutral visual style for the weather dashboard.
+- **Options considered:** Warm neutral, cool neutral, or soft monochrome with a green accent; compared text and control contrast, calm card appearance, and support for error/loading states.
+- **Decision & justification:** Declined by student — chose Cool neutral (белый/серо-синий/синий) but gave no reason.
+- **Concepts explained:** Global CSS tokens can consistently define page, card, control, alert, and responsive styles.
+- **TODO:** Review the layout visually and refine only the states or spacing that need adjustment.
