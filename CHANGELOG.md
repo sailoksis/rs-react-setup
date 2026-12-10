@@ -141,3 +141,35 @@
 - **Decision & justification:** “В API-коммит включаю только сервис и связанные с ним типы, чтобы сохранить атомарность коммита и отделить работу с API от управления сохранёнными городами. В fetchLocation явно преобразую ответ Open-Meteo в GeoLocation, чтобы модель приложения не зависела от структуры внешнего API и реализация соответствовала решению в CHANGELOG.”
 - **Concepts explained:** An API DTO and a domain model may share fields but represent different boundaries; an explicit projection prevents provider-specific fields leaking into the app.
 - **TODO:** Verify the API changes, then stage only API-related hunks; do not stage or commit the other feature changes yet.
+
+## 2026-12-09 — useEffect request cleanup decision
+
+- **Did:** Chose the cleanup approach for search requests.
+- **Options considered:** Cancel an in-flight request with `AbortController` or ignore its result after a newer search or unmount; compare network work and stale state updates. Read `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** “Выбираю AbortController, потому что при новом поиске или размонтировании компонента предыдущий запрос больше не нужен. Его отмена позволяет избежать лишних сетевых запросов и обновления состояния устаревшими данными.”
+- **Concepts explained:** `AbortController` lets the effect cleanup cancel the request associated with that effect.
+- **TODO:** Plan where query, loading, result, and error state belong and how the result reaches `WeatherCard` before implementing the effect.
+
+## 2026-12-09 — Search weather state ownership
+
+- **Did:** Chose to encapsulate search request state and effects in a `useWeather` custom hook.
+- **Options considered:** Keep request state/effect in `App` and pass props to `WeatherCard`, or use a hook to encapsulate request state and effect; considered reuse and independent testability. Read `docs/hooks.md` → Basic Hooks (`useEffect`) and Custom Hooks.
+- **Decision & justification:** “Выбираю отдельный хук useWeather, внутри которого useEffect будет последовательно вызывать fetchLocation для получения координат и fetchWeather для получения погоды. Состояния result, loading и error будут храниться внутри хука, а App будет передавать их в WeatherCard через props. Такой подход позволяет отделить логику запросов от UI, сохранить App компактным, переиспользовать хук при необходимости и тестировать его независимо от компонентов.”
+- **Concepts explained:** A custom hook can encapsulate stateful logic and effects for use by a component.
+- **TODO:** Decide whether to retain or clear the previous weather while a new search is loading before implementing the hook and UI.
+
+## 2026-12-09 — Search loading display decision
+
+- **Did:** Chose the result display behavior while a new search is in progress.
+- **Options considered:** Keep the previous weather visible during loading or clear it; consider whether it could be mistaken for the new result and what remains visible if the new request fails. Reviewed `docs/TASK.md` Feature 3 and `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** “Выбираю очищать карточку при новом поиске, чтобы пользователь не путал предыдущую погоду с результатом нового запроса. Во время загрузки будет отображаться индикатор загрузки, а при ошибке только сообщение об ошибке без устаревших данных.”
+- **Concepts explained:** Loading, success, and error are distinct request states; stale data should not be presented as the outcome of the new search.
+- **TODO:** Implement the hook and pass its state to `WeatherCard`.
+
+## 2026-12-09 — Search weather hook integration
+
+- **Did:** Added `useWeather` to run geocoding followed by the weather request in `useEffect`, cancel superseded requests with `AbortController`, and expose result/loading/error state. Connected it to `App` and `WeatherCard`; the card converts the stored Celsius value for Fahrenheit display and shows loading or error feedback.
+- **Options considered:** Keep request state/effect in `App` or extract it to `useWeather`; cancel prior requests or ignore stale results; retain or clear the previous result while loading. Read `docs/hooks.md` → Basic Hooks (`useEffect`) and Custom Hooks, and reviewed `docs/TASK.md` Feature 3.
+- **Decision & justification:** “Выбираю отдельный хук useWeather, внутри которого useEffect будет последовательно вызывать fetchLocation для получения координат и fetchWeather для получения погоды. Состояния result, loading и error будут храниться внутри хука, а App будет передавать их в WeatherCard через props. Такой подход позволяет отделить логику запросов от UI, сохранить App компактным, переиспользовать хук при необходимости и тестировать его независимо от компонентов.” The student also chose `AbortController` to stop requests that are no longer needed and to clear old weather during a new search to avoid confusion.
+- **Concepts explained:** The effect cleanup aborts its request; loading is derived for the current search so previous data is hidden immediately when a new query is submitted.
+- **TODO:** Dedicated hook/API tests and the remaining collection-state, testing-strategy, and Error Boundary decisions were not reached in this session. `pnpm build`, `pnpm lint`, `pnpm format`, and the existing `pnpm test` suite passed.

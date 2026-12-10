@@ -4,6 +4,7 @@ import { SearchForm } from './components/SearchForm';
 import { WeatherCard } from './components/WeatherCard';
 import type { Units, SearchQuery } from './types/weather';
 import { useState } from 'react';
+import { useWeather } from './hooks/useWeather';
 
 /**
  * Placeholder starting point.
@@ -15,6 +16,7 @@ import { useState } from 'react';
  */
 export function App() {
   const [searchQuery, setSearchQuery] = useState<SearchQuery | null>(null);
+  const { location, weather, loading, error } = useWeather(searchQuery);
   function handleSearch(city: string, units: Units) {
     setSearchQuery({ city, units });
   }
@@ -22,8 +24,13 @@ export function App() {
     <main>
       <Header />
       <SearchForm onSearch={handleSearch} />
-      <pre>{JSON.stringify(searchQuery, null, 1)}</pre>
-      <WeatherCard />
+      <WeatherCard
+        location={location}
+        weather={weather}
+        units={searchQuery?.units ?? 'metric'}
+        loading={loading}
+        error={error}
+      />
       <SavedLocations />
     </main>
   );
