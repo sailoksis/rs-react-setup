@@ -117,3 +117,27 @@
 
 - Pass search parameters to `WeatherCard` through props.
 - Implement weather API integration using `useEffect`.
+
+## 2026-12-09 — API integration design decision
+
+- **Did:** Chose Open-Meteo and decided that the API service will map provider responses to application models.
+- **Options considered:** Return typed raw API responses for the caller to map, or map them in the service to `GeoLocation` and `Weather`; compare where response mapping, HTTP checks, and UI-facing errors belong. Reviewed `docs/TASK.md` Feature 3 and the Open-Meteo Geocoding and Forecast API documentation.
+- **Decision & justification:** “Выбираю преобразование API-ответов внутри сервиса, чтобы компоненты получали готовые модели GeoLocation и Weather и не зависели от структуры Open-Meteo. Температуру храню в Celsius, поскольку это соответствует полю tempC из ТЗ и позволяет преобразовывать температуру в Fahrenheit только при отображении, без повторного запроса к API.”
+- **Concepts explained:** Difference between provider response types (DTOs) and application models.
+- **TODO:** Define weather response and app model types, implement the API functions, then verify the build.
+
+## Session 6 — 2026-12-09
+
+- **Did:** Added `WeatherResponse` and `Weather` types, plus `fetchLocation` and `fetchWeather` in the Open-Meteo API service. The service returns app models, requests Celsius, and throws readable errors for unsuccessful HTTP responses or missing locations.
+- **Options considered:** Map raw provider responses in the calling code or inside the service; considered where API details, response mapping, and HTTP errors should be handled. Read the Open-Meteo Geocoding and Forecast API documentation.
+- **Decision & justification:** “Выбираю преобразование API-ответов внутри сервиса, чтобы компоненты получали готовые модели GeoLocation и Weather и не зависели от структуры Open-Meteo. Температуру храню в Celsius, поскольку это соответствует полю tempC из ТЗ и позволяет преобразовывать температуру в Fahrenheit только при отображении, без повторного запроса к API.”
+- **Concepts explained:** Provider response types (DTOs) describe the external API shape; application models give the rest of the app a stable shape.
+- **TODO:** Integrate these functions through `useEffect` and add loading/error UI. The collection state tool, effect cleanup approach, custom-hook boundary, testing strategy, and Error Boundary design remain unresolved because those decision points were not reached in this session. `pnpm build`, `pnpm lint`, and `pnpm format` passed.
+
+## 2026-12-10 — API commit boundary
+
+- **Did:** Separated API types from saved-location types for the planned API commit and made `fetchLocation` explicitly map the Open-Meteo response into `GeoLocation`.
+- **Options considered:** Include all `weather.ts` changes in the API commit or split out `Status`/`SavedLocation`; return the Geocoding DTO directly or explicitly map it to the application model.
+- **Decision & justification:** “В API-коммит включаю только сервис и связанные с ним типы, чтобы сохранить атомарность коммита и отделить работу с API от управления сохранёнными городами. В fetchLocation явно преобразую ответ Open-Meteo в GeoLocation, чтобы модель приложения не зависела от структуры внешнего API и реализация соответствовала решению в CHANGELOG.”
+- **Concepts explained:** An API DTO and a domain model may share fields but represent different boundaries; an explicit projection prevents provider-specific fields leaking into the app.
+- **TODO:** Verify the API changes, then stage only API-related hunks; do not stage or commit the other feature changes yet.
