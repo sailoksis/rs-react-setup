@@ -30,6 +30,7 @@ export function App() {
     updateWeather,
     setRefetchError,
   } = useSavedLocations();
+
   function handleSearch(city: string, units: Units) {
     setSearchQuery({ city, units });
   }

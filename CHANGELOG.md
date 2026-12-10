@@ -317,3 +317,20 @@
 - **Decision & justification:** “Оборачиваю результаты поиска и сохранённые города в Error Boundary, чтобы заголовок и форма поиска оставались доступными при ошибке рендера. Выбираю Retry для восстановления без перезагрузки страницы. Пользователю показываю понятное сообщение, технические детали логирую в консоль. Тестовую кнопку размещаю внутри защищённого поддерева.”
 - **Concepts explained:** Event-handler errors do not reach Error Boundaries directly, so the test button changes state and causes a child to throw during rendering.
 - **TODO:** Choose the test strategy and add focused tests for the reducer, persistence/recovery, request effects, and Error Boundary. `pnpm build`, `pnpm lint`, `pnpm format`, and the existing `pnpm test` passed.
+
+## 2026-12-09 — Test strategy
+
+- **Did:** Chose behavior-focused RTL tests with `userEvent`, direct reducer tests, hook tests, and Vitest `fetch` mocks.
+- **Options considered:** Test user-visible flows and pure reducer transitions or focus more on hook/component state and callbacks; mock `fetch` with Vitest or intercept requests with MSW. Selected targets: reducer transitions, LocalStorage persistence/recovery, search loading/error, saved add/remove/refetch, and Error Boundary trigger/retry.
+- **Decision & justification:** “Выбираю RTL и userEvent, поскольку они позволяют проверять реальное поведение интерфейса через действия пользователя, а не внутреннюю реализацию компонентов. Отдельные unit-тесты reducer и custom hooks проверяют логику управления состоянием и сохранения данных. Mock fetch средствами Vitest заменяет реальные сетевые запросы контролируемыми ответами, позволяя воспроизводить успешные сценарии, загрузку и ошибки API. Подмена fetch перед каждым тестом и запрет необработанных запросов обеспечивают независимость тестов от сети и предсказуемость результатов.”
+- **Concepts explained:** Tests can assert user-observable behavior while pure reducer logic is tested directly; mocked fetch keeps test cases deterministic and offline.
+- **TODO:** Add focused tests and check the coverage thresholds.
+
+## 2026-12-09 — Feature tests and coverage
+
+- **Did:** Added reducer transition tests, direct `useLocalStorage` tests for restoration/persistence/read recovery/write failure, and RTL `userEvent` scenarios for search, loading/error, units, save/remove/refetch, cache retention, invalid-storage recovery, and Error Boundary retry/logging. Every app test stubs `fetch`; unexpected requests reject by default.
+- **Options considered:** Follow the selected user-visible RTL strategy plus pure reducer and hook tests; use Vitest `fetch` mocks rather than MSW.
+- **Decision & justification:** “Выбираю RTL и userEvent, поскольку они позволяют проверять реальное поведение интерфейса через действия пользователя, а не внутреннюю реализацию компонентов. Отдельные unit-тесты reducer и custom hooks проверяют логику управления состоянием и сохранения данных. Mock fetch средствами Vitest заменяет реальные сетевые запросы контролируемыми ответами, позволяя воспроизводить успешные сценарии, загрузку и ошибки API.”
+- **Concepts explained:** Tests interact through accessible controls and assert visible outcomes; pure reducer transitions are isolated from React, and the network is intercepted at the `fetch` boundary.
+- **Verification:** All 18 tests passed. Coverage: statements 92.89%, branches 73.94%, functions 98.33%, lines 96.93%. All required coverage thresholds are met.
+- **TODO:** Run final project checks, deploy the application, and create a Pull Request.
