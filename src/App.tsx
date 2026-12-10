@@ -1,4 +1,6 @@
 import { Header } from './components/Header';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ErrorTrigger } from './components/ErrorTrigger';
 import { SavedLocations } from './components/SavedLocations';
 import { SearchForm } from './components/SearchForm';
 import { WeatherCard } from './components/WeatherCard';
@@ -36,23 +38,26 @@ export function App() {
     <main>
       <Header />
       <SearchForm onSearch={handleSearch} />
-      <WeatherCard
-        location={location}
-        weather={weather}
-        units={searchQuery?.units ?? 'metric'}
-        loading={loading}
-        error={error}
-        onSave={saveLocation}
-      />
-      <SavedLocations
-        locations={locations}
-        storageError={storageError}
-        onRecoverStorage={recoverStorage}
-        onRemove={removeLocation}
-        onRefetch={refetchLocation}
-        onRefetchSuccess={updateWeather}
-        onRefetchError={setRefetchError}
-      />
+      <ErrorBoundary>
+        <ErrorTrigger />
+        <WeatherCard
+          location={location}
+          weather={weather}
+          units={searchQuery?.units ?? 'metric'}
+          loading={loading}
+          error={error}
+          onSave={saveLocation}
+        />
+        <SavedLocations
+          locations={locations}
+          storageError={storageError}
+          onRecoverStorage={recoverStorage}
+          onRemove={removeLocation}
+          onRefetch={refetchLocation}
+          onRefetchSuccess={updateWeather}
+          onRefetchError={setRefetchError}
+        />
+      </ErrorBoundary>
     </main>
   );
 }

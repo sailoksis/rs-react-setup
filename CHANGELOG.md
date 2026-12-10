@@ -301,3 +301,19 @@
 - **Decision & justification:** “Объединить Feature 4 и Feature 5 в один логический коммит, поскольку useSavedLocations напрямую зависит от useLocalStorage и savedLocationsReducer. Не хочу создавать искусственную промежуточную реализацию ради разделения коммитов.”
 - **Concepts explained:** A logical commit can group tightly coupled changes when separating them would leave an incomplete intermediate state.
 - **TODO:** Verify the staged feature scope; do not commit or push until requested.
+
+## 2026-12-09 — Error Boundary design
+
+- **Did:** Chose the Error Boundary scope, recovery behavior, error detail visibility, and test-trigger placement.
+- **Options considered:** Wrap the whole dashboard or only results/saved locations; offer Retry/reset or page reload; show only a friendly message or technical details in the fallback. Considered which UI should remain available and what users need to recover. Read `docs/README.md` → Error Boundary.
+- **Decision & justification:** “Оборачиваю результаты поиска и сохранённые города в Error Boundary, чтобы заголовок и форма поиска оставались доступными при ошибке рендера. Выбираю Retry для восстановления без перезагрузки страницы. Пользователю показываю понятное сообщение, технические детали логирую в консоль. Тестовую кнопку размещаю внутри защищённого поддерева.”
+- **Concepts explained:** An Error Boundary catches render errors in its descendants and can preserve unrelated UI outside its subtree.
+- **TODO:** Implement the selected boundary and its test trigger.
+
+## 2026-12-09 — Error Boundary implementation
+
+- **Did:** Added a class Error Boundary around search results and saved locations, a friendly fallback with Retry, console logging, and an in-boundary test button that throws during render. Retry remounts the protected children.
+- **Options considered:** Protect the full dashboard or only results/saved locations; offer Retry/reset or reload; show friendly-only or technical error details. Considered preserving the search form and keeping internal details out of the fallback. Read `docs/README.md` → Error Boundary.
+- **Decision & justification:** “Оборачиваю результаты поиска и сохранённые города в Error Boundary, чтобы заголовок и форма поиска оставались доступными при ошибке рендера. Выбираю Retry для восстановления без перезагрузки страницы. Пользователю показываю понятное сообщение, технические детали логирую в консоль. Тестовую кнопку размещаю внутри защищённого поддерева.”
+- **Concepts explained:** Event-handler errors do not reach Error Boundaries directly, so the test button changes state and causes a child to throw during rendering.
+- **TODO:** Choose the test strategy and add focused tests for the reducer, persistence/recovery, request effects, and Error Boundary. `pnpm build`, `pnpm lint`, `pnpm format`, and the existing `pnpm test` passed.
