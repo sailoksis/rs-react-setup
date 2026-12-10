@@ -17,7 +17,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/rs-react-setup/' : '/',
   plugins: [react()],
   test: {
     globals: true,
@@ -37,4 +38,4 @@ export default defineConfig({
       exclude: ['src/main.tsx', 'src/vite-env.d.ts', '**/*.config.*', '**/*.test.{ts,tsx}'],
     },
   },
-});
+}));

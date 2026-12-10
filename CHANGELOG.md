@@ -334,3 +334,19 @@
 - **Concepts explained:** Tests interact through accessible controls and assert visible outcomes; pure reducer transitions are isolated from React, and the network is intercepted at the `fetch` boundary.
 - **Verification:** All 18 tests passed. Coverage: statements 92.89%, branches 73.94%, functions 98.33%, lines 96.93%. All required coverage thresholds are met.
 - **TODO:** Run final project checks, deploy the application, and create a Pull Request.
+
+## 2026-12-09 — GitHub Pages deployment choice
+
+- **Did:** Chose GitHub Pages with a GitHub Actions workflow for publishing this repository.
+- **Options considered:** GitHub Pages, Netlify, Vercel, or an existing deployment; compare Vite support, repository integration, required accounts/services, and ease of maintaining the PR link. Reviewed `docs/TASK.md` → Technical Requirements, item 5.
+- **Decision & justification:** “GitHub Pages, поскольку проект уже находится в GitHub, а стартовый репозиторий предусматривает деплой через GitHub Actions. Это позволит автоматизировать публикацию приложения, не подключать дополнительные сервисы и получить постоянную ссылку для Pull Request.”
+- **Concepts explained:** Vite's production `base` must match the repository subpath used by GitHub Pages; Actions builds and publishes the generated `dist` artifact.
+- **TODO:** Add the Pages build/deploy workflow and verify its production asset paths. GitHub Pages may still need to be enabled in repository settings, and publishing requires pushing the workflow.
+
+## 2026-12-09 — GitHub Pages workflow
+
+- **Did:** Configured the production Vite base as `/rs-react-setup/` and added a GitHub Actions workflow to build and publish `dist` to Pages when the working branch is pushed or manually dispatched. Verified the generated HTML references assets under the repository subpath.
+- **Options considered:** GitHub Pages, Netlify, Vercel, or an existing deployment; selected the repository-integrated GitHub Actions path.
+- **Decision & justification:** “GitHub Pages, поскольку проект уже находится в GitHub, а стартовый репозиторий предусматривает деплой через GitHub Actions. Это позволит автоматизировать публикацию приложения, не подключать дополнительные сервисы и получить постоянную ссылку для Pull Request.”
+- **Concepts explained:** GitHub Pages serves project sites below a repository URL path, so the production bundle needs a matching Vite base.
+- **TODO:** Push the workflow branch and enable GitHub Pages with “GitHub Actions” as the build source in repository settings; after the run succeeds, add the live URL to the PR. No deployment or PR exists yet.
